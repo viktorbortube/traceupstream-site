@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дефект конструкции — Разведка хочет первой видеть взломанные шифры</title>
+<meta name="description" content="В декабре 2026 года ИИ-лаборатории нашли слабые места в математике, которая защищает интернет, а Рейтер сообщило, что АНБ обдумывает право первым видеть любой крупный взлом шифров. Одно и то же ведомство защищает американские шифры и взламывает чужие. Три другие конструкции — закон со сроком, разделённые работы, часы до раскрытия — и цена каждой.">
+<link rel="canonical" href="https://traceupstream.com/episodes/080-first-look/ru/">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{--bg:#F8F9FB;--bg-raised:#FFFFFF;--grid:#D9E3F0;--text:#1B2430;--text-dim:#5A6575;
+--fact:#2B5EC4;--flaw:#B45309;--alt:#0E8A63;--topic:#7A6A8C;
+--font-display:'Onest',sans-serif;--font-body:'IBM Plex Sans',sans-serif;--font-mono:'IBM Plex Mono',monospace}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.55;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+background-size:32px 32px;background-position:-1px -1px}
+.topbar{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--fact),var(--flaw),var(--alt));z-index:50}
+.stamp{position:fixed;top:14px;right:18px;font-family:var(--font-mono);font-size:12px;color:var(--text-dim);z-index:50}
+.deck{max-width:1100px;margin:0 auto;padding:60px 28px 0}
+.section{padding:54px 0 30px;border-bottom:1px solid var(--grid)}
+.section:last-child{border-bottom:0}
+.kicker{font-family:var(--font-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px}
+h1{font-family:var(--font-display);font-weight:700;font-size:52px;line-height:1.08;margin:0 0 18px}
+h2{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.15;margin:0 0 16px}
+h3{font-family:var(--font-display);font-weight:500;font-size:20px;margin:0 0 8px}
+.prose{font-size:18px;max-width:70ch}
+.prose p{margin:0 0 14px}
+.lede{font-size:21px}
+em.flaw{font-style:normal;color:var(--flaw);font-weight:600}
+em.fact{font-style:normal;color:var(--fact);font-weight:600}
+em.alt{font-style:normal;color:var(--alt);font-weight:600}
+.fig{background:var(--bg-raised);border:1px solid var(--grid);border-radius:10px;padding:22px;margin:22px 0}
+.fig svg{overflow:hidden}
+.figcap{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);margin-top:10px}
+.toggle{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.toggle button{font-family:var(--font-mono);font-size:13px;padding:7px 12px;border:1.5px solid var(--text);background:var(--bg-raised);border-radius:6px;cursor:pointer}
+.toggle button.on{background:var(--text);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:6px 0 0;font-size:16px}
+.steps li{padding:6px 0;border-bottom:1px solid var(--grid)}
+.steps li.go{color:var(--alt);font-weight:600}
+.steps li.stop{color:var(--flaw);font-weight:600}
+table.cmp{border-collapse:collapse;width:100%;font-size:15px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--grid);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp th{font-family:var(--font-mono);font-size:12px;text-transform:uppercase;color:var(--text-dim)}
+.note{font-size:15px;color:var(--text-dim);max-width:70ch}
+.cta{text-align:center;padding:40px 0 70px}
+.cta a.btn{display:inline-block;margin-top:16px;background:var(--text);color:var(--bg);text-decoration:none;
+font-family:var(--font-mono);font-size:14px;padding:12px 20px;border-radius:8px}
+#listen{position:fixed;right:18px;bottom:18px;z-index:60;font-family:var(--font-mono);font-size:13px;
+padding:10px 14px;border:1px solid var(--text);background:var(--bg-raised);border-radius:8px;cursor:pointer}
+#listen.playing{background:var(--text);color:var(--bg)}
+svg text{font-family:var(--font-mono)}
+svg .lab{paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+svg .big{font-family:var(--font-display)}
+@media (max-width:640px){h1{font-size:36px}h2{font-size:27px}.deck{padding:50px 16px 0}.fig{padding:14px}table.cmp{font-size:13px}}
+body.auto{width:1920px;height:1080px;overflow:hidden;background-image:none}
+body.auto .deck{max-width:none;margin:0;padding:0}
+body.auto .section{position:absolute;inset:0;padding:60px 70px;opacity:0;border:0;display:flex;flex-direction:column;justify-content:center}
+body.auto .section.live{opacity:1}
+body.auto h1{font-size:84px}
+body.auto h2{font-size:62px}
+body.auto h3{font-size:32px}
+body.auto .kicker{font-size:24px}
+body.auto .prose{font-size:34px;max-width:44ch}
+body.auto .figcap{font-size:20px}
+body.auto .prose,body.auto .cta a.btn,body.auto #listen,body.auto .note{display:none}
+body.auto .section .prose.keep{display:block}
+body.auto .fig{margin:14px 0;padding:18px 24px}
+body.auto .webonly{display:none}
+body:has(#figstage) .topbar,body:has(#figstage) .stamp,body:has(#figstage) #listen{display:none}
+</style></head>
+<body>
+<div class="topbar"></div>
+<div class="stamp">EP.080</div>
+<div class="deck">
+
+<section class="section ep" id="s0" data-duration="111.1">
+  <div class="kicker">Дефект конструкции · Выпуск 080</div>
+  <h1>Разведка хочет первой видеть взломанные шифры</h1>
+  <div class="prose lede">
+    <p>В 1975 году Соединённые Штаты выбирали шифр, то есть способ скрывать содержание сообщений, которым банки будут защищать свои переводы. Разработала его IBM. Прежде чем шифр стал национальным стандартом, Агентство национальной безопасности, американское ведомство по взлому шифров, приложило руку к двум решениям: как шифр перемешивает сообщение внутри и какой длины будет его ключ. Ключ — это секретное число, которое открывает сообщение. Чем он длиннее, тем больше попыток нужно взломщику.</p>
+    <p>Первое решение сделало шифр прочнее. Он оказался устойчив к способу атаки, который никто, кроме IBM и агентства, не опубликует ещё пятнадцать лет.</p>
+  </div>
+  <div class="fig">
+    <h3>Один шифр, два решения</h3>
+    <svg id="keyspace" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="Две полосы для шифра 1975 года. Внутри: перемешивающие блоки становятся толще, подпись «прочнее» — устойчив к атаке, опубликованной лишь в 1990 году. Ключ: длинная полоса сжимается до 56 бит, подпись «короче». Затем часы доходят до 22 часов 15 минут: в 1999 году добровольцы на специально собранной машине подобрали ключ к тестовому сообщению.">
+      <g id="ksG"></g>
+    </svg>
+    <div class="figcap">Специальный комитет Сената по разведке, доклад аппарата, апрель 1978: АНБ «убедило IBM, что уменьшенного размера ключа достаточно; косвенно помогло в разработке структуры S-блоков». Копперсмит (IBM), 1994: атака была известна IBM в 1974 году, опубликована в 1990-м. EFF и distributed.net, январь 1999: 22 ч 15 мин.</div>
+  </div>
+  <div class="prose">
+    <p>Второе решение сделало ключ короче. Агентство убедило IBM, что короткого ключа достаточно. Он оказался настолько коротким, что в 1999 году группа добровольцев на специально собранной машине подобрала ключ к закрытому тестовому сообщению за <em class="fact">двадцать два часа</em>.</p>
+    <p>Одно и то же агентство одновременно сделало один и тот же замок и труднее, и легче для взлома. В декабре 2026 года агентство Рейтер сообщило, что это ведомство обдумывает новое требование к ведущим ИИ-компаниям: показывать ему любую крупную трещину, которую их модели найдут в математике, защищающей интернет, раньше, чем её увидит кто-то ещё.</p>
+  </div>
+  <div class="prose keep">
+    <p><em class="flaw">Как одно ведомство может тянуть один замок в две стороны сразу, и что это значит для трещин, которые находят сейчас?</em></p>
+  </div>
+</section>
+
+<section class="section ep" id="s1" data-duration="82.2">
+  <h2>Трещина</h2>
+  <div class="prose">
+    <p>В декабре 2026 года OpenAI и Anthropic сообщили, что их исследователи, испытывая ещё не выпущенные модели, независимо друг от друга нашли слабые места в части криптографии, которая защищает интернет. Слабость оказалась не ошибкой в одной программе, а в самой математике. Компании сообщили об этом правительству США. Агентство национальной безопасности велело операторам самых чувствительных систем страны ускорить переход на новые шифры. А по данным Рейтер, оно попросило лаборатории приостановить такие исследования. OpenAI, Anthropic и Google, которая ведёт похожие работы, так и сделали.</p>
+    <p>Рейтер также сообщило, что агентство рассматривает <em class="fact">допуск к гостайне</em> для исследователей, которые этим занимаются. Допуск открывает человеку доступ к секретным сведениям и по закону обязывает его их хранить.</p>
+    <p>Первая реакция: это просто разумно. Слабость в замках всего мира — последнее, что хочется публиковать. Пусть она остаётся внутри государства, у ведомства, которое лучше всех разбирается в шифрах, пока её не устранят.</p>
+  </div>
+  <div class="prose keep">
+    <p><em class="flaw">Что тут не так?</em></p>
+  </div>
+</section>
+
+<section class="section ep" id="s2" data-duration="80.3">
+  <h2>Почему не работают ни молчание, ни спешка</h2>
+  <div class="prose">
+    <p>Секрет защищает, только пока его больше никто не нашёл. Это сказали сами лаборатории: американские лаборатории в мире не единственные, и если замедлить законные исследования, это не помешает противникам прийти к похожим открытиям.</p>
+    <p>А пока о слабости молчат, каждый, кто ещё пользуется старым шифром, остаётся уязвим и не знает об этом. Агентство само предупреждало, что противники уже собирают зашифрованный трафик, чтобы прочитать его позже, когда смогут.</p>
+    <p>Тогда опубликовать сразу? Это тоже не работает, по другой причине. Сломанный шифр не похож на сломанное приложение, обновление к которому приходит за ночь. Каждый сайт, банк и телефон, который им пользуется, должен перейти на новый. Своим собственным ведомствам правительство США назначило срок перехода на новые способы защиты соединений: <em class="fact">конец 2030 года</em>.</p>
+  </div>
+  <div class="fig">
+    <h3>Исправить программу и сменить шифр</h3>
+    <svg id="migration" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="Две полосы от декабря 2026 года на шкале до 2031-го. Короткая: девяносто дней, обычный срок, чтобы исправить программу. Длинная: до конца 2030 года, срок, который правительство США назначило своим ведомствам для перехода на новые способы защиты соединений.">
+      <g id="mgG"></g>
+    </svg>
+    <div class="figcap">Рекомендация АНБ о немедленном переходе на постквантовые шифры, 2.12.2026; сроки указа президента для федеральных систем: 31.12.2030 (установление ключей), 31.12.2031 (подписи). Девяносто дней: правила раскрытия Google Project Zero.</div>
+  </div>
+  <div class="prose">
+    <p>Опубликуйте в первый же день, и у взломщиков будет карта за годы до того, как переход закончится. Значит, кто-то должен решать, когда трещина станет известна всем и кто узнает о ней до этого.</p>
+  </div>
+  <div class="prose keep">
+    <p><em class="flaw">У кого это решение сейчас?</em></p>
+  </div>
+</section>
+
+<section class="section ep" id="s3" data-duration="160.5">
+  <h2>Две работы, один замок</h2>
+  <div class="prose">
+    <p>У Агентства национальной безопасности две работы. Одна — <em class="alt">защищать американские системы</em>. Другая — <em class="flaw">читать переписку иностранцев, которыми интересуется разведка</em>, а для этого часто приходится вскрывать их шифры. Обычно эти работы уживаются. Но трещина в шифре, которым пользуются все, тянет их в противоположные стороны. Защитник хочет, чтобы её закрыли у всех. Взломщик может пользоваться ею, пока она открыта в системах тех, за кем он следит. А раз замок у всех один и тот же, он не может оставаться открытым для них и при этом быть закрытым для нас.</p>
+  </div>
+  <div class="fig">
+    <h3>Каждая трещина идёт одним из двух путей</h3>
+    <svg id="fork" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="Путь от найденной трещины к ведомству, которое узнаёт первым, затем развилка. Верхняя ветка: закрыть — все замки закрываются, для всех. Нижняя ветка: оставить — замок остаётся открытым для иностранцев, за которыми следят, и, раз это тот же замок, для американцев тоже.">
+      <g id="fkG"></g>
+    </svg>
+    <div class="figcap">Устав процедуры, по которой ведомства США решают, раскрывать ли уязвимость (VEP), 15.11.2017. Чиновники говорили, что примерно девять из десяти трещин в итоге раскрывают (Роб Джойс, 2017; АНБ, 2015: «более 91%»), но не уточняли, когда именно и пользовались ли ими до раскрытия.</div>
+  </div>
+  <div class="prose">
+    <p>В этой истории первым сработал защитник: первым публичным шагом агентства был совет самым чувствительным системам страны переходить быстрее. Но есть порядок, по которому выбирают, куда пойдёт трещина, и его стоит знать. С 2017 года опубликованный устав описывает, как американские ведомства решают, сообщить ли производителю программы о слабости или оставить её для разведки. Чиновники говорили, что примерно девять из десяти в итоге раскрывают. Они не говорили, сколько трещину держат до раскрытия и пользовались ли ею тем временем.</p>
+    <p>Одна трещина, которая пошла другим путём, хорошо задокументирована. Газета «Вашингтон пост» писала, что агентство хранило и использовало слабость в Windows больше пяти лет. В апреле 2017 года инструмент на её основе, вынесенный из агентства, выложили в интернет. Microsoft выпустила исправление за месяц до этого. Но ещё через месяц вирус-вымогатель на той же слабости поразил компьютеры больше чем в <em class="fact">150 странах</em>, в том числе треть больничных объединений Англии, потому что на многих машинах исправление так и не установили.</p>
+  </div>
+  <div class="fig">
+    <h3>Трещина, которую оставили</h3>
+    <svg id="eternalblue" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="Шкала времени. Больше пяти лет: агентство хранило и использовало слабость в Windows («Вашингтон пост»). Март 2017: Microsoft выпускает исправление. Апрель 2017: инструмент выложен в интернет. Май 2017: вирус-вымогатель поражает компьютеры больше чем в 150 странах, в том числе как минимум в 80 из 236 больничных объединений Англии.">
+      <g id="ebG"></g>
+    </svg>
+    <div class="figcap">«Вашингтон пост», май 2017 (больше пяти лет); Microsoft MS17-010, 14.03.2017; публикация Shadow Brokers, 14.04.2017; WannaCry, 12.05.2017. Национальное контрольно-ревизионное управление Великобритании, 27.10.2017: пострадали как минимум 80 из 236 объединений Национальной службы здравоохранения в Англии.</div>
+  </div>
+  <div class="prose">
+    <p>Пока новый порядок держится на просьбах. Лаборатории остановились, потому что их попросили. На декабрь 2026 года журналисты не нашли ни закона, который позволял бы агентству требовать допуск от частных исследователей, ни даты, после которой лабораториям можно публиковать, ни судьи, которому можно обжаловать.</p>
+  </div>
+  <div class="prose keep">
+    <p><em class="flaw">Если одно ведомство с двумя работами — неподходящее место для этого решения, как выглядело бы подходящее?</em></p>
+  </div>
+</section>
+
+<section class="section ep" id="s4" data-duration="180.8">
+  <h2>Три других ответа</h2>
+  <div class="prose">
+    <p>Первый ответ — <em class="alt">записать это право в закон</em>. В Америке так уже сделано для одного узкого случая. С 1951 года правительство может засекретить патентную заявку, если её публикация навредит национальной безопасности. В 2024 году действовало больше шести тысяч таких приказов. Каждый действует год, и его нужно продлевать, а изобретатель может обжаловать приказ и потребовать компенсацию. Это право с письменным основанием, сроком и способом его оспорить. <em class="flaw">Цена в том, что оно касается патентных заявок, а не исследований.</em> Распространить его на математику, которую открывают частные люди, значит дать государству власть над идеями. Американские суды воспротивились этому около 2000 года, когда признали программный код разновидностью речи.</p>
+    <p>Но такой закон всё равно отправляет находку в то же самое ведомство. Второй ответ меняет того, кто узнаёт первым: <em class="alt">две работы делят между двумя ведомствами</em>. Сама Америка ходила туда и обратно. В 2016 году Агентство национальной безопасности слило команды защиты и взлома в один департамент, а в 2019-м снова выделило защите собственный. Германия пошла дальше. Её федеральное ведомство по защите компьютерных систем отделено от внешней разведки, поэтому у того, кто узнаёт о трещине, нет своей работы по взлому, которая тянула бы в другую сторону. <em class="flaw">Цена в том, что защитник больше не видит того, что видят взломщики,</em> а секреты медленно ходят между двумя учреждениями. Британия выбрала обратное, то же устройство, что в Америке: её центр киберзащиты находится внутри ведомства по взлому шифров. Знания движутся быстро, а конфликт двух работ остаётся под одной крышей.</p>
+    <p>Но даже отдельный защитник может держать трещину сколько захочет. Поэтому третий ответ <em class="alt">заменяет привратника часами</em>. Исследователи безопасности Google дают производителю программы девяносто дней, а потом публикуют, и срок известен всем с самого начала. Никто не может держать трещину в секрете вечно. Но для сломанной математики часы пришлось бы заводить на годы, а не на девяносто дней. <em class="flaw">А часы длиной в годы — это секретность с датой окончания.</em> Все, кто сидит на старом шифре, всё это время остаются уязвимы, ту же трещину может первым найти кто-то другой, и кому-то всё равно придётся решать, на сколько заводить часы.</p>
+  </div>
+  <div class="fig">
+    <h3>Три других ответа и цена каждого</h3>
+    <svg id="prices" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="Три колонки. Закон со сроком: приказ о засекречивании действует год, его можно обжаловать; цена: он касается патентов, а не исследований, и если его расширить, он дотянется до идей. Разделить работы: у защитника нет работы по взлому, которая тянула бы в другую сторону; цена: он больше не видит того, что видят взломщики. Часы: срок известен всем; цена: для математики часы должны идти годами, и всё это время все уязвимы.">
+      <g id="prG"></g>
+    </svg>
+    <div class="figcap">Закон США о засекречивании изобретений (Invention Secrecy Act), 35 U.S.C. §181 (приказы на год с продлением; компенсация — §183); 6471 приказ действовал на конец 2024 финансового года (Федерация американских учёных). Код как форма высказывания: Bernstein v. DOJ (9-й апелляционный округ, 1999), Junger v. Daley (6-й апелляционный округ, 2000). Германия: BSI отделено от BND. Великобритания: NCSC входит в GCHQ. Google Project Zero: 90 дней.</div>
+  </div>
+  <div class="fig webonly">
+    <h3>Попробуйте: лаборатория нашла трещину. Кто узнаёт первым и что заставит его рассказать?</h3>
+    <div class="toggle" id="dT"><button class="on" data-k="now">Просьба (2026)</button><button data-k="law">Закон со сроком</button><button data-k="split">Разделить работы</button><button data-k="clock">Часы</button></div>
+    <ul class="steps" id="dOut"></ul>
+  </div>
+</section>
+
+<section class="section ep" id="s5" data-duration="37.7">
+  <h2>То же самое агентство</h2>
+  <div class="prose">
+    <p>В 1975 году одно и то же агентство сделало один замок и прочнее, и слабее, и пятнадцать лет никто снаружи не мог понять, почему прочная половина прочна. По обсуждаемому правилу каждая крупная трещина, найденная ИИ, сначала попадала бы в то же самое агентство.</p>
+  </div>
+  <div class="fig">
+    <h3>Кто узнаёт первым в разных конструкциях</h3>
+    <table class="cmp">
+      <tr><th>Конструкция</th><th>Кто узнаёт первым</th><th>Что заставляет его рассказать</th><th>Цена</th></tr>
+      <tr><td>Просьба (США, 2026)</td><td>Ведомство с обеими работами</td><td>Ничего письменного: ни закона, ни срока, ни судьи (по данным СМИ на декабрь 2026)</td><td>Выбор между «закрыть» и «оставить» остаётся внутри одного ведомства</td></tr>
+      <tr><td>Закон со сроком</td><td>Государство, по письменному приказу</td><td>Приказ истекает через год, если его не продлить; его можно обжаловать</td><td>Сегодня касается только патентов; если расширить, дотянется до идей</td></tr>
+      <tr><td>Разделить работы (Германия)</td><td>Защитник без работы по взлому</td><td>Его собственная задача: закрывать дыры</td><td>Он больше не видит того, что видят взломщики</td></tr>
+      <tr><td>Часы (Project Zero)</td><td>Производитель, потом все</td><td>Срок, известный с самого начала</td><td>Для математики часы должны идти годами; всё это время все уязвимы</td></tr>
+    </table>
+  </div>
+  <p class="note">Ещё стоит знать: в 2013 году New York Times со ссылкой на документы, переданные Эдвардом Сноуденом, сообщила, что АНБ стало единственным редактором стандарта генерации случайных чисел Dual_EC_DRBG; NIST отозвал его в апреле 2014 года. Материалы «Вашингтон пост» об EternalBlue опирались на бывших чиновников. ИИ-лаборатории не назвали, каких алгоритмов это касается.</p>
+  <div class="prose keep">
+    <p><em class="flaw">Поэтому в следующий раз, когда кто-то найдёт трещину в замке, которым пользуемся мы все, задайте два вопроса. Кому сообщают первым? И что заставит его сообщить остальным к сроку, который видим мы все?</em></p>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="kicker">Не кто виноват — как устроено.</div>
+  <a class="btn" style="background:var(--bg-raised);color:var(--text);border:1.5px solid var(--text)" href="https://www.youtube.com/@defekt-konstrukcii" rel="noopener">Подписаться</a>
+  <a class="btn" style="background:transparent;color:var(--text-dim)" href="../">In English →</a>
+</div>
+
+</div><!-- /deck -->
+<button id="listen" aria-label="Слушать озвучку">▶ Слушать</button>
+
+<script>
+const $=id=>document.getElementById(id);
+const isAuto=new URLSearchParams(location.search).get('mode')==='auto';
+window.__fig=window.__fig||{};
+const L={
+ ks:{inside:'ВНУТРИ: КАК ПЕРЕМЕШИВАЕТ',key:'КЛЮЧ: КАКОЙ ДЛИНЫ',strong:'ПРОЧНЕЕ',strongN:'ПРОТИВ АТАКИ, ОПУБЛИКОВАННОЙ ЛИШЬ В 1990',short:'КОРОЧЕ',bits:'56 БИТ',clockH:'1999: КЛЮЧ НАЙДЕН ЗА',clock:'22 Ч 15 МИН',yr:'1975'},
+ mg:{head:'С ДЕКАБРЯ 2026',ticks:['2027','2028','2029','2030','2031'],a:'90 ДНЕЙ',aN:'ОБЫЧНЫЙ СРОК ДО РАСКРЫТИЯ',b:'КОНЕЦ 2030',bN:'ВЕДОМСТВА США ДОЛЖНЫ СМЕНИТЬ ЗАЩИТУ СОЕДИНЕНИЙ'},
+ fk:{found:'НАЙДЕНА ТРЕЩИНА',told:'РЕШАЕТ ТОТ,|КТО УЗНАЛ ПЕРВЫМ',fix:'РАСКРЫТЬ',fixN:'ПРОИЗВОДИТЕЛЬ ЧИНИТ',keep:'ОСТАВИТЬ',keepN:'ОТКРЫТО ДЛЯ НИХ…',keepN2:'…И ДЛЯ НАС: ЗАМОК ОДИН',them:'ОНИ',us:'МЫ'},
+ eb:{kept:'ХРАНИЛИ И ИСПОЛЬЗОВАЛИ: БОЛЬШЕ 5 ЛЕТ',src:'«ВАШИНГТОН ПОСТ»',fix:'МАРТ 2017',fixN:'ИСПРАВЛЕНИЕ MICROSOFT',pub:'АПР. 2017',pubN:'ИНСТРУМЕНТ ВЫЛОЖЕН',hit:'МАЙ 2017',hitN:'WANNACRY: 150+ СТРАН',nhs:'1 ИЗ 3 БОЛЬНИЧНЫХ ОБЪЕДИНЕНИЙ АНГЛИИ',dots:'КАЖДАЯ ТОЧКА: ПОРАЖЁННАЯ СТРАНА',ticks:['2012','2013','2014','2015','2016','2017']},
+ pr:{head:'КАК ЭТО РАБОТАЕТ',price:'ЦЕНА',c:[
+   {name:'ЗАКОН СО СРОКОМ',how:['ПИСЬМЕННЫЙ ПРИКАЗ НА ГОД,','ПРОДЛЕНИЕ, ОБЖАЛОВАНИЕ'],cost:['ТОЛЬКО ПАТЕНТНЫЕ','ЗАЯВКИ, НЕ ИССЛЕДОВАНИЯ']},
+   {name:'РАЗДЕЛИТЬ РАБОТЫ',how:['ЗАЩИТНИК БЕЗ','РАБОТЫ ПО ВЗЛОМУ'],cost:['НЕ ВИДИТ ТОГО,','ЧТО ВИДЯТ ВЗЛОМЩИКИ']},
+   {name:'ЧАСЫ',how:['СРОК','ИЗВЕСТЕН ВСЕМ'],cost:['ГОДЫ ДО РАСКРЫТИЯ;','СТАРЫЕ ШИФРЫ УЯЗВИМЫ']}]},
+ st:{now:[['Лаборатория сообщает о трещине правительству США',''],['Первым её видит ведомство с обеими работами, защитой и взломом','stop'],['Лаборатория делает паузу, потому что её попросили',''],['По данным СМИ на декабрь 2026 года: ни закона, ни срока для публикации, ни судьи для обжалования','stop']],
+     law:[['Государство выпускает письменный приказ о засекречивании',''],['Приказ действует год, его нужно продлевать','go'],['Автор находки может обжаловать приказ и потребовать компенсацию','go'],['Сегодня это касается только патентных заявок; если распространить на исследования, это дотянется до идей','stop']],
+     split:[['Трещина попадает в ведомство защиты, у которого нет работы по взлому','go'],['У него нет собственной причины держать трещину открытой',''],['Но оно больше не видит того, что видят взломщики','stop'],['И всё равно может держать трещину сколько захочет','stop']],
+     clock:[['Производителю сообщают, и срок известен всем','go'],['Когда время выходит, трещину публикуют',''],['Девяносто дней хватает для программы; переход на новый шифр занимает годы','stop'],['Кто-то всё равно решает, на сколько заводить часы','stop']]}
+};
+const C={ink:'#1B2430',dim:'#5A6575',fact:'#2B5EC4',flaw:'#B45309',alt:'#0E8A63',topic:'#7A6A8C',grid:'#D9E3F0',paper:'#F8F9FB'};
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||20}" font-weight="${o.w||700}" fill="${o.fill||C.ink}" text-anchor="${o.a||'start'}"${o.cls?` class="${o.cls}"`:''}${o.id?` id="${o.id}"`:''}${o.op!=null?` opacity="${o.op}"`:''}>${s}</text>`;
+const lock=(x,y,s,col,open,id)=>`<g${id?` id="${id}"`:''} transform="translate(${x},${y}) scale(${s})"><path class="shackle" d="M-14 0 V-14 A14 14 0 0 1 14 -14 V${open?-6:0}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/><rect x="-22" y="0" width="44" height="34" rx="5" fill="${col}"/></g>`;
+
+/* ---------- keyspace (s0): one cipher, two decisions ---------- */
+(function(){
+ let h=T(60,40,L.ks.yr,{size:22,fill:C.dim});
+ h+=T(60,96,L.ks.inside,{size:20});
+ let bx='';for(let i=0;i<8;i++) bx+=`<rect class="ksBox" x="${60+i*58}" y="112" width="46" height="46" rx="4" fill="none" stroke="${C.alt}" stroke-width="2"/>`;
+ h+=bx+`<g id="ksStrong" opacity="0">`+T(560,146,L.ks.strong,{size:30,fill:C.alt,cls:'big'})+T(560,176,L.ks.strongN,{size:16,fill:C.dim})+`</g>`;
+ h+=T(60,236,L.ks.key,{size:20});
+ h+=`<rect id="ksKey" x="60" y="252" width="880" height="40" rx="6" fill="${C.flaw}" opacity=".9"/>`;
+ h+=`<rect id="ksGhost" x="60" y="252" width="880" height="40" rx="6" fill="none" stroke="${C.flaw}" stroke-width="2" stroke-dasharray="6 5" opacity="0"/>`;
+ h+=`<g id="ksShort" opacity="0">`+T(560,282,L.ks.short,{size:30,fill:C.flaw,cls:'big lab'})+T(60,320,L.ks.bits,{size:20,fill:C.flaw})+`</g>`;
+ h+=`<g id="ksClock" opacity="0"><circle cx="90" cy="384" r="26" fill="none" stroke="${C.fact}" stroke-width="4"/><line id="ksHand" x1="90" y1="384" x2="90" y2="364" stroke="${C.fact}" stroke-width="4" stroke-linecap="round"/>`+T(132,376,L.ks.clockH,{size:18,fill:C.dim})+T(132,406,L.ks.clock,{size:28,fill:C.fact,cls:'big',id:'ksTime'})+`</g>`;
+ $('ksG').innerHTML=h;})();
+window.__fig.keyspace=()=>{gsap.set('#ksStrong,#ksShort,#ksClock,#ksGhost',{opacity:0});gsap.set('.ksBox',{attr:{'stroke-width':2}});gsap.set('#ksKey',{attr:{width:880}});gsap.set('#ksHand',{rotation:0,svgOrigin:'90 384'});
+ const o={v:0},tl=gsap.timeline();
+ tl.to('.ksBox',{attr:{'stroke-width':9},duration:.5,stagger:.06},.2).to('#ksStrong',{opacity:1,duration:.3},.9)
+   .set('#ksGhost',{opacity:1},1.8).to('#ksKey',{attr:{width:380},duration:1.0,ease:'power2.inOut'},1.9).to('#ksShort',{opacity:1,duration:.3},2.8)
+   .to('#ksClock',{opacity:1,duration:.3},3.6).to('#ksHand',{rotation:720,svgOrigin:'90 384',duration:1.4,ease:'none'},3.7)
+   .fromTo(o,{v:0},{v:22.25,duration:1.4,ease:'none',onUpdate:()=>{const hh=Math.floor(o.v),mm=Math.round((o.v-hh)*60);$('ksTime').textContent=`${hh} Ч ${String(mm).padStart(2,'0')} МИН`;},onComplete:()=>{$('ksTime').textContent=L.ks.clock;}},3.7)
+   .to({},{duration:.8});
+ return tl;};
+
+/* ---------- migration (s2): 90 days vs to the end of 2030 ---------- */
+(function(){
+ const X0=60,W=880,K=W/5,x=y=>X0+y*K;           // years after Dec 2026 (0..5 → end 2031)
+ let h=T(X0,40,L.mg.head,{size:20,fill:C.dim});
+ L.mg.ticks.forEach((t,i)=>{const xx=x(i+.08);h+=`<line x1="${xx}" y1="60" x2="${xx}" y2="380" stroke="${C.grid}" stroke-width="2"/>`+T(xx,410,t,{size:18,fill:C.dim,a:'middle'});});
+ h+=`<line x1="${X0}" y1="56" x2="${X0}" y2="384" stroke="${C.ink}" stroke-width="3"/>`;
+ h+=`<g id="mgA" opacity="0">`+T(X0+14,110,L.mg.a,{size:24,fill:C.alt,cls:'big'})+T(X0+134,110,L.mg.aN,{size:17,fill:C.dim})+`</g><rect id="mgAb" x="${X0}" y="124" width="0" height="44" rx="5" fill="${C.alt}"/>`;
+ h+=`<g id="mgB" opacity="0">`+T(X0+14,236,L.mg.b,{size:24,fill:C.flaw,cls:'big'})+T(X0+14,336,L.mg.bN,{size:17,fill:C.dim})+`</g><rect id="mgBb" data-w="${(4.08*K).toFixed(1)}" x="${X0}" y="250" width="0" height="56" rx="5" fill="${C.flaw}"/>`;
+ $('mgG').innerHTML=h;})();
+window.__fig.migration=()=>{gsap.set('#mgA,#mgB',{opacity:0});gsap.set('#mgAb,#mgBb',{attr:{width:0}});
+ const K=880/5;
+ return gsap.timeline().to('#mgA',{opacity:1,duration:.3},.2).to('#mgAb',{attr:{width:(90/365)*K},duration:.5,ease:'power1.out'},.3)
+  .to('#mgB',{opacity:1,duration:.3},2.6).to('#mgBb',{attr:{width:+$('mgBb').dataset.w},duration:1.4,ease:'none'},1.1).to({},{duration:.8});};
+
+/* ---------- fork (s3): fix or keep ---------- */
+(function(){
+ const P='M60 220 H330',U='M330 220 C 420 220 430 110 520 110 H700',D='M330 220 C 420 220 430 330 520 330 H700';
+ let h=`<path id="fkP" d="${P}" fill="none" stroke="${C.ink}" stroke-width="6"/>`+
+  `<path id="fkU" d="${U}" fill="none" stroke="${C.alt}" stroke-width="6"/><path id="fkD" d="${D}" fill="none" stroke="${C.flaw}" stroke-width="6"/>`;
+ h+=T(60,200,L.fk.found,{size:20})+`<g id="fkTold" opacity="0"><circle cx="330" cy="220" r="16" fill="${C.ink}"/>`+L.fk.told.split('|').map((t,k)=>T(314,262+k*26,t,{size:18,a:'end'})).join('')+`</g>`;
+ h+=`<circle id="fkDot" cx="60" cy="220" r="11" fill="${C.fact}"/>`;
+ h+=`<g id="fkUL" opacity="0">`+T(540,90,L.fk.fix,{size:30,fill:C.alt,cls:'big'})+T(540,150,L.fk.fixN,{size:18,fill:C.alt})+`</g>`;
+ h+=`<g id="fkDL" opacity="0">`+T(540,310,L.fk.keep,{size:30,fill:C.flaw,cls:'big'})+T(540,370,L.fk.keepN,{size:18,fill:C.flaw})+T(540,398,L.fk.keepN2,{size:18,fill:C.flaw})+`</g>`;
+ h+=`<g id="fkUlocks" opacity="0">`+lock(790,90,1,C.alt,false)+lock(870,90,1,C.alt,false)+lock(950,90,1,C.alt,false)+`</g>`;
+ h+=`<g id="fkDlocks" opacity="0">`+lock(810,310,1,C.flaw,true)+T(810,372,L.fk.them,{size:16,fill:C.dim,a:'middle'})+lock(920,310,1,C.flaw,true)+T(920,372,L.fk.us,{size:16,fill:C.dim,a:'middle'})+`</g>`;
+ $('fkG').innerHTML=h;})();
+window.__fig.fork=()=>{['fkP','fkU','fkD'].forEach(id=>{const p=$(id),l=p.getTotalLength();gsap.set(p,{strokeDasharray:l,strokeDashoffset:l});});
+ gsap.set('#fkTold,#fkUL,#fkDL,#fkUlocks,#fkDlocks',{opacity:0});gsap.set('#fkDot',{attr:{cx:60}});
+ return gsap.timeline().to('#fkP',{strokeDashoffset:0,duration:.9,ease:'none'},.2).to('#fkDot',{attr:{cx:330},duration:.9,ease:'none'},.2)
+  .to('#fkTold',{opacity:1,duration:.3},1.0)
+  .to('#fkU',{strokeDashoffset:0,duration:.9,ease:'none'},1.5).to('#fkUL',{opacity:1,duration:.3},2.1).to('#fkUlocks',{opacity:1,duration:.3},2.4)
+  .to('#fkD',{strokeDashoffset:0,duration:.9,ease:'none'},2.9).to('#fkDL',{opacity:1,duration:.3},3.5).to('#fkDlocks',{opacity:1,duration:.3},3.8)
+  .to({},{duration:.8});};
+
+/* ---------- eternalblue (s3): the flaw that was kept ---------- */
+(function(){
+ // x per month from Jan 2012 to Jun 2017 (66 months)
+ const X0=60,W=880,K=W/66,x=m=>+(X0+m*K).toFixed(1);
+ const mFix=62.5,mPub=63.5,mHit=64.4;   // 14 Mar, 14 Apr, 12 May 2017
+ let h='';
+ L.eb.ticks.forEach((t,i)=>{const xx=x(i*12);h+=`<line x1="${xx}" y1="150" x2="${xx}" y2="196" stroke="${C.grid}" stroke-width="2"/>`+T(xx,220,t,{size:16,fill:C.dim,a:'middle'});});
+ h+=`<rect id="ebKept" x="${x(0)}" y="150" width="0" height="34" rx="4" fill="${C.flaw}"/>`;
+ h+=`<g id="ebKL" opacity="0">`+T(X0,130,L.eb.kept,{size:22,fill:C.flaw})+T(X0,100,L.eb.src,{size:15,fill:C.dim})+`</g>`;
+ const ev=[[mFix,L.eb.fix,L.eb.fixN,C.alt,260],[mPub,L.eb.pub,L.eb.pubN,C.ink,310],[mHit,L.eb.hit,L.eb.hitN,C.flaw,360]];
+ ev.forEach(([m,d,n,c,y],i)=>{h+=`<g class="ebE" opacity="0"><line x1="${x(m)}" y1="146" x2="${x(m)}" y2="${y-24}" stroke="${c}" stroke-width="3"/>`+T(x(m)-14,y-4,d,{size:17,fill:C.dim,a:'end'})+T(x(m)-14,y+20,n,{size:19,fill:c,a:'end'})+`</g>`;});
+ let dots='';for(let i=0;i<150;i++){const cx=70+(i%30)*13,cy=262+Math.floor(i/30)*13;dots+=`<circle class="ebDot" cx="${cx}" cy="${cy}" r="4.5" fill="${C.flaw}" opacity="0"/>`;}
+ h+=dots+`<g id="ebDL" opacity="0">`+T(70,346,L.eb.dots,{size:18,fill:C.ink})+`</g><g id="ebNHS" opacity="0">`+T(70,384,L.eb.nhs,{size:20,fill:C.ink})+`</g>`;
+ $('ebG').innerHTML=h;
+ window.__ebW=x(mPub)-x(0);})();
+window.__fig.eternalblue=()=>{gsap.set('#ebKL,.ebE,.ebDot,#ebNHS,#ebDL',{opacity:0});gsap.set('#ebKept',{attr:{width:0}});
+ return gsap.timeline().to('#ebKL',{opacity:1,duration:.3},.2).to('#ebKept',{attr:{width:window.__ebW},duration:1.6,ease:'none'},.3)
+  .to('.ebE',{opacity:1,duration:.25,stagger:.5},2.0).to('.ebDot',{opacity:1,duration:.05,stagger:{each:.004,from:'random'}},3.4)
+  .to('#ebDL',{opacity:1,duration:.3},4.4).to('#ebNHS',{opacity:1,duration:.3},5.0).to({},{duration:.8});};
+
+/* ---------- prices (s4): three other hands ---------- */
+(function(){
+ const X=[170,500,830],cols=[C.fact,C.alt,C.topic];
+ let h=T(18,206,L.pr.head,{size:16,fill:C.dim})+T(18,292,L.pr.price,{size:16,fill:C.flaw});   // row labels in a shared left gutter, not over the middle column
+ const icon=[
+  x=>`<rect x="${x-34}" y="34" width="60" height="26" rx="5" fill="${C.fact}" transform="rotate(-20 ${x} 48)"/><rect x="${x-4}" y="54" width="8" height="46" fill="${C.fact}" transform="rotate(-20 ${x} 48)"/><rect x="${x-40}" y="100" width="80" height="10" rx="3" fill="${C.fact}"/>`,
+  x=>`<rect x="${x-62}" y="36" width="48" height="62" rx="4" fill="${C.alt}"/><rect x="${x+14}" y="36" width="48" height="62" rx="4" fill="none" stroke="${C.alt}" stroke-width="6"/><line x1="${x-10}" y1="67" x2="${x+10}" y2="67" stroke="${C.alt}" stroke-width="3" stroke-dasharray="3 4"/>`,
+  x=>`<circle cx="${x}" cy="66" r="36" fill="none" stroke="${C.topic}" stroke-width="6"/><line x1="${x}" y1="66" x2="${x}" y2="40" stroke="${C.topic}" stroke-width="5" stroke-linecap="round"/><line class="prHand" x1="${x}" y1="66" x2="${x+20}" y2="66" stroke="${C.topic}" stroke-width="5" stroke-linecap="round"/>`];
+ L.pr.c.forEach((c,i)=>{const x=X[i];
+  h+=`<g class="prCol" opacity="0">`+icon[i](x)+T(x,144,c.name,{size:20,a:'middle',fill:cols[i],cls:'big'})+
+   c.how.map((s,k)=>T(x,232+k*24,s,{size:17,a:'middle',fill:C.ink})).join('')+`</g>`+
+   `<g class="prCost" opacity="0"><rect x="${x-152}" y="304" width="304" height="96" rx="10" fill="#FBEFE3"/>`+
+   c.cost.map((s,k)=>T(x,344+k*32,s,{size:18,a:'middle',fill:C.flaw})).join('')+`</g>`;});
+ $('prG').innerHTML=h;})();
+window.__fig.prices=()=>{gsap.set('.prCol,.prCost',{opacity:0});const tl=gsap.timeline();
+ document.querySelectorAll('.prCol').forEach((c,i)=>{tl.to(c,{opacity:1,duration:.3},.2+i*1.1).to(document.querySelectorAll('.prCost')[i],{opacity:1,duration:.3},.7+i*1.1);});
+ return tl.to({},{duration:.8},'>');};
+
+/* ---------- web-only interactive ---------- */
+(function(){const t=$('dT');if(!t) return;const out=$('dOut');
+ const set=k=>{t.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  out.innerHTML=L.st[k].map(([s,c])=>`<li${c?` class="${c}"`:''}>${s}</li>`).join('');};
+ t.querySelectorAll('button').forEach(b=>b.onclick=()=>set(b.dataset.k));set('now');})();
+
+const FIGS=['keyspace','migration','fork','eternalblue','prices'];
+if(!isAuto){
+  gsap.registerPlugin(ScrollTrigger);
+  document.querySelectorAll('.section').forEach(s=>{gsap.from(s.querySelectorAll('h1,h2,.prose p'),{opacity:0,y:18,stagger:.08,duration:.5,scrollTrigger:{trigger:s,start:'top 75%'}});});
+  FIGS.forEach(id=>{const el=$(id); if(!el) return; ScrollTrigger.create({trigger:el,start:'top 80%',once:true,onEnter:()=>window.__fig[id]().play()})});
+  (function(){const btn=$('listen');let audio=null,idx=0;const secs=[...document.querySelectorAll('.section')];
+    btn.onclick=()=>{if(audio&&!audio.paused){audio.pause();btn.classList.remove('playing');return;}
+      const play=i=>{if(i>=secs.length){btn.classList.remove('playing');idx=0;audio=null;return;}
+        idx=i;secs[i].scrollIntoView({behavior:'smooth',block:'start'});audio=new Audio('https://github.com/viktorbortube/traceupstream-audio/releases/download/080-first-look-ru/'+secs[i].id+'.mp3');audio.onended=()=>play(i+1);audio.play();btn.classList.add('playing')};
+      const top=secs.findIndex(s=>s.getBoundingClientRect().bottom>80);play(idx||Math.max(0,top));};})();
+}else{
+  document.body.classList.add('auto');
+  const secs=[...document.querySelectorAll('.section')];const at=+(new URLSearchParams(location.search).get('at')||0);
+  const master=gsap.timeline({paused:true});const FIG={s0:['keyspace'],s2:['migration'],s3:['fork','eternalblue'],s4:['prices']};let t=0;
+  secs.forEach(s=>{const d=+s.dataset.duration||10;master.set(s,{className:'section ep live'},t);
+    master.fromTo(s.querySelectorAll('h1,h2,.kicker,.prose.keep p,.fig:not(.webonly)'),{opacity:0,y:26},{opacity:1,y:0,stagger:Math.min(.8,d/12),duration:.9},t+.15);
+    (FIG[s.id]||[]).forEach((f,i)=>master.add(window.__fig[f](),t+1.2+i*d/2)); master.set(s,{className:'section ep'},t+d); t+=d;});
+  master.call(()=>{window.__episodeDone=true},null,t);
+  window.__master=master; window.__seek=t=>{master.pause().time(t);}; window.__play=()=>{master.play();}; window.__total=master.duration();
+  const spd=+(new URLSearchParams(location.search).get('spd')||0); if(spd>0) master.timeScale(1/spd); master.play(at);
+}
+</script>
+</body>
+</html>

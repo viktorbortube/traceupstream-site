@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trace Upstream — The Spy Agency That Wants First Look at Broken Codes</title>
+<meta name="description" content="In December 2026 AI labs found weaknesses in the mathematics that protects the internet, and Reuters reported that the NSA was weighing a first look at any major code-breaking result. The same agency defends American encryption and breaks foreign encryption. Three other designs — a law with a date, split jobs, a disclosure clock — and what each one costs.">
+<link rel="canonical" href="https://traceupstream.com/episodes/080-first-look/">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{--bg:#F8F9FB;--bg-raised:#FFFFFF;--grid:#D9E3F0;--text:#1B2430;--text-dim:#5A6575;
+--fact:#2B5EC4;--flaw:#B45309;--alt:#0E8A63;--topic:#7A6A8C;
+--font-display:'Space Grotesk',sans-serif;--font-body:'IBM Plex Sans',sans-serif;--font-mono:'IBM Plex Mono',monospace}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.55;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+background-size:32px 32px;background-position:-1px -1px}
+.topbar{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--fact),var(--flaw),var(--alt));z-index:50}
+.stamp{position:fixed;top:14px;right:18px;font-family:var(--font-mono);font-size:12px;color:var(--text-dim);z-index:50}
+.deck{max-width:1100px;margin:0 auto;padding:60px 28px 0}
+.section{padding:54px 0 30px;border-bottom:1px solid var(--grid)}
+.section:last-child{border-bottom:0}
+.kicker{font-family:var(--font-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px}
+h1{font-family:var(--font-display);font-weight:700;font-size:52px;line-height:1.08;margin:0 0 18px}
+h2{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.15;margin:0 0 16px}
+h3{font-family:var(--font-display);font-weight:500;font-size:20px;margin:0 0 8px}
+.prose{font-size:18px;max-width:70ch}
+.prose p{margin:0 0 14px}
+.lede{font-size:21px}
+em.flaw{font-style:normal;color:var(--flaw);font-weight:600}
+em.fact{font-style:normal;color:var(--fact);font-weight:600}
+em.alt{font-style:normal;color:var(--alt);font-weight:600}
+.fig{background:var(--bg-raised);border:1px solid var(--grid);border-radius:10px;padding:22px;margin:22px 0}
+.fig svg{overflow:hidden}
+.figcap{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);margin-top:10px}
+.toggle{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.toggle button{font-family:var(--font-mono);font-size:13px;padding:7px 12px;border:1.5px solid var(--text);background:var(--bg-raised);border-radius:6px;cursor:pointer}
+.toggle button.on{background:var(--text);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:6px 0 0;font-size:16px}
+.steps li{padding:6px 0;border-bottom:1px solid var(--grid)}
+.steps li.go{color:var(--alt);font-weight:600}
+.steps li.stop{color:var(--flaw);font-weight:600}
+table.cmp{border-collapse:collapse;width:100%;font-size:15px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--grid);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp th{font-family:var(--font-mono);font-size:12px;text-transform:uppercase;color:var(--text-dim)}
+.note{font-size:15px;color:var(--text-dim);max-width:70ch}
+.cta{text-align:center;padding:40px 0 70px}
+.cta a.btn{display:inline-block;margin-top:16px;background:var(--text);color:var(--bg);text-decoration:none;
+font-family:var(--font-mono);font-size:14px;padding:12px 20px;border-radius:8px}
+#listen{position:fixed;right:18px;bottom:18px;z-index:60;font-family:var(--font-mono);font-size:13px;
+padding:10px 14px;border:1px solid var(--text);background:var(--bg-raised);border-radius:8px;cursor:pointer}
+#listen.playing{background:var(--text);color:var(--bg)}
+svg text{font-family:var(--font-mono)}
+svg .lab{paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+svg .big{font-family:var(--font-display)}
+@media (max-width:640px){h1{font-size:36px}h2{font-size:27px}.deck{padding:50px 16px 0}.fig{padding:14px}table.cmp{font-size:13px}}
+body.auto{width:1920px;height:1080px;overflow:hidden;background-image:none}
+body.auto .deck{max-width:none;margin:0;padding:0}
+body.auto .section{position:absolute;inset:0;padding:60px 70px;opacity:0;border:0;display:flex;flex-direction:column;justify-content:center}
+body.auto .section.live{opacity:1}
+body.auto h1{font-size:84px}
+body.auto h2{font-size:62px}
+body.auto h3{font-size:32px}
+body.auto .kicker{font-size:24px}
+body.auto .prose{font-size:34px;max-width:44ch}
+body.auto .figcap{font-size:20px}
+body.auto .prose,body.auto .cta a.btn,body.auto #listen,body.auto .note{display:none}
+body.auto .section .prose.keep{display:block}
+body.auto .fig{margin:14px 0;padding:18px 24px}
+body.auto .webonly{display:none}
+body:has(#figstage) .topbar,body:has(#figstage) .stamp,body:has(#figstage) #listen{display:none}
+</style></head>
+<body>
+<div class="topbar"></div>
+<div class="stamp">EP.080</div>
+<div class="deck">
+
+<section class="section ep" id="s0" data-duration="84.3">
+  <div class="kicker">Trace Upstream · Episode 080</div>
+  <h1>The spy agency that wants first look at broken codes</h1>
+  <div class="prose lede">
+    <p>In 1975, the United States was about to pick a cipher, a method of scrambling messages, that banks would use to protect their transfers. IBM had designed it. Before it became the national standard, the National Security Agency, America’s codebreaking agency, had a hand in two decisions: how the cipher scrambles a message inside, and how long its key would be. The key is the secret number that unlocks a message, and the longer it is, the more guesses an attacker needs.</p>
+    <p>The first decision made the cipher stronger. It came out resistant to a method of attack that nobody outside IBM and the agency would publish for another fifteen years.</p>
+  </div>
+  <div class="fig">
+    <h3>One cipher, two decisions</h3>
+    <svg id="keyspace" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="Two bars for the 1975 cipher. Inside: the scrambling boxes get thicker, labelled stronger, resistant to an attack published only in 1990. The key: a long bar shrinks to 56 bits, labelled shorter. A clock then runs to 22 hours 15 minutes: in 1999 volunteers with a purpose-built machine found the key to a test message.">
+      <g id="ksG"></g>
+    </svg>
+    <div class="figcap">Senate Select Committee on Intelligence, staff report, April 1978: NSA “convinced IBM that a reduced key size was sufficient; indirectly assisted in the development of the S-box structures”. Coppersmith (IBM), 1994: the attack was known to IBM in 1974; published 1990. EFF and distributed.net, January 1999: 22 h 15 min.</div>
+  </div>
+  <div class="prose">
+    <p>The second decision made the key shorter. The agency persuaded IBM that a shorter key was enough. It was short enough that, in 1999, a group of volunteers with a purpose-built machine found the key to a locked test message in <em class="fact">twenty-two hours</em>.</p>
+    <p>The same agency made the same lock harder to pick and easier to pick, at the same time. In December 2026, Reuters reported that this agency was weighing a new expectation for the leading AI companies: show it any major crack their models find in the mathematics that protects the internet, before anyone else sees it.</p>
+  </div>
+  <div class="prose keep">
+    <p><em class="flaw">How can one agency push the same lock in two directions at once, and what does that mean for the cracks being found now?</em></p>
+  </div>
+</section>
+
+<section class="section ep" id="s1" data-duration="66.6">
+  <h2>The crack</h2>
+  <div class="prose">
+    <p>In December 2026, OpenAI and Anthropic said that, while testing models they had not released, their researchers had separately found weaknesses in some of the cryptography that protects the internet. The weakness was not a bug in one program but in the underlying mathematics. They reported it to the US government. The National Security Agency told the operators of America’s most sensitive systems to speed up their move to new ciphers, and, according to Reuters, it asked the labs to pause this kind of research. OpenAI, Anthropic and Google, which does similar research, all did.</p>
+    <p>Reuters also reported that the agency is considering <em class="fact">security clearances</em> for the researchers who do this work. A clearance gives someone access to secret information, and it also legally binds them to keep it secret.</p>
+    <p>The obvious reaction is that this is simply sensible. A weakness in the world’s locks is the last thing you want published, so keep it inside the government, with the agency that knows ciphers best, until it is fixed.</p>
+  </div>
+  <div class="prose keep">
+    <p><em class="flaw">What is wrong with that?</em></p>
+  </div>
+</section>
+
+<section class="section ep" id="s2" data-duration="65.1">
+  <h2>Why silence and speed both fail</h2>
+  <div class="prose">
+    <p>Keeping it secret only protects you if nobody else finds it. The labs made that point themselves: American labs are not the only labs in the world, and slowing down legitimate research will not stop adversaries from making similar discoveries.</p>
+    <p>And while the weakness stays quiet, everyone who still relies on the old cipher stays exposed without knowing it. The agency itself has warned that adversaries are already collecting encrypted traffic, to read it later, once they can.</p>
+    <p>So publish it immediately? That fails too, for a different reason. A broken cipher is not like a broken app, where an update arrives overnight. Every website, bank and phone that uses it has to move to a new one. The deadline the US government has set for its own agencies to switch to new ways of protecting connections is the <em class="fact">end of 2030</em>.</p>
+  </div>
+  <div class="fig">
+    <h3>A fix for a program, a move for a cipher</h3>
+    <svg id="migration" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="Two bars from December 2026 on a time axis to 2031. A short bar: ninety days, a common deadline to fix a program. A long bar: to the end of 2030, the US government deadline for its own agencies to switch to new ways of protecting connections.">
+      <g id="mgG"></g>
+    </svg>
+    <div class="figcap">NSA advisory “Immediate Actions to Push Toward Post-Quantum”, 2 Dec 2026; executive-order deadlines for federal systems: 31 Dec 2030 (key establishment), 31 Dec 2031 (signatures). Ninety days: Google Project Zero disclosure policy.</div>
+  </div>
+  <div class="prose">
+    <p>Publish on day one, and attackers get a map years before the repair is finished. So somebody has to decide when a crack becomes public, and who learns about it in between.</p>
+  </div>
+  <div class="prose keep">
+    <p><em class="flaw">Who holds that decision now?</em></p>
+  </div>
+</section>
+
+<section class="section ep" id="s3" data-duration="135">
+  <h2>Two jobs, one lock</h2>
+  <div class="prose">
+    <p>The National Security Agency has two jobs. One is to <em class="alt">protect American systems</em>. The other is to <em class="flaw">read the communications of foreign targets</em>, which often means getting through their encryption. Most of the time those jobs sit side by side. But a crack in a cipher that everyone uses pulls them in opposite directions. The defender wants it closed for everyone. The codebreaker can use it for as long as it stays open in the systems of the people it is watching. And because everyone uses the same lock, it cannot stay open for them without staying open for us.</p>
+  </div>
+  <div class="fig">
+    <h3>Every flaw goes one of two ways</h3>
+    <svg id="fork" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="A path from a found flaw to the agency that is told first, then a fork. Upper branch: fix — every lock closes, for everyone. Lower branch: keep — the lock stays open for foreign targets and, because it is the same lock, for Americans too.">
+      <g id="fkG"></g>
+    </svg>
+    <div class="figcap">Vulnerabilities Equities Process charter, 15 Nov 2017. Officials have said about nine in ten flaws are eventually disclosed (Rob Joyce, 2017; NSA, 2015: “more than 91%”), without saying when, or whether they were used first.</div>
+  </div>
+  <div class="prose">
+    <p>In this case, the defender moved first: the agency’s first public step was to tell America’s most sensitive systems to switch faster. But there is a process for choosing which way a flaw goes. Since 2017, a published charter has set out how US agencies decide whether to tell a software maker about a weakness or keep it for intelligence use. Officials have said that about nine in ten are eventually disclosed. They have not said how long a flaw is held before it is disclosed, or whether it was used in the meantime.</p>
+    <p>One flaw that went the other way is well documented. The Washington Post reported that the agency kept and used a weakness in Windows for more than five years. In April 2017, the tool built on it, taken from the agency, was published online. Microsoft had released a fix a month earlier. A month after publication, ransomware built on the same weakness still hit computers in more than <em class="fact">150 countries</em>, including a third of the hospital trusts in England, because many machines had never installed the fix.</p>
+  </div>
+  <div class="fig">
+    <h3>The flaw that was kept</h3>
+    <svg id="eternalblue" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="A timeline. More than five years: the agency kept and used a Windows weakness (Washington Post). March 2017: Microsoft releases a fix. April 2017: the tool is published online. May 2017: ransomware hits computers in more than 150 countries, including at least 80 of 236 hospital trusts in England.">
+      <g id="ebG"></g>
+    </svg>
+    <div class="figcap">Washington Post, May 2017 (more than five years); Microsoft MS17-010, 14 Mar 2017; Shadow Brokers release, 14 Apr 2017; WannaCry, 12 May 2017. UK National Audit Office, 27 Oct 2017: at least 80 of 236 NHS trusts in England affected.</div>
+  </div>
+  <div class="prose">
+    <p>So far this new arrangement runs on requests. The labs paused because they were asked. As of December 2026, reporting had named no law that lets the agency require clearances from private researchers, no date after which the labs may publish, and no judge they can appeal to.</p>
+  </div>
+  <div class="prose keep">
+    <p><em class="flaw">If one agency with two jobs is the wrong place for the decision, what would a right place look like?</em></p>
+  </div>
+</section>
+
+<section class="section ep" id="s4" data-duration="150.6">
+  <h2>Three other hands</h2>
+  <div class="prose">
+    <p>One answer is to <em class="alt">write the power into law</em>. America already does this for one narrow thing. Since 1951, the government has been able to order a patent application kept secret if publishing it would harm national security. In 2024, more than six thousand such orders were in force. Each one lasts a year and has to be renewed, and the inventor can appeal and claim compensation. That is a power with a written basis, a date and a way to challenge it. <em class="flaw">The price is that it covers patent filings, not research.</em> Stretching it to mathematics that private people discover would give the state a power over ideas that American courts pushed back against around the year 2000, when they treated computer code as a form of speech.</p>
+    <p>But a law like that still sends the discovery to the same agency. A second answer changes who hears first, by <em class="alt">splitting the two jobs</em> between two agencies. America itself has gone back and forth: in 2016, the National Security Agency merged its defence teams and its codebreaking teams into one department, and in 2019 it gave defence a department of its own again. Germany goes further. Its federal office that protects computer systems is a separate agency from its foreign intelligence service, so the agency that hears about a crack has no codebreaking job of its own pulling the other way. <em class="flaw">The price is that the defender no longer sees what the codebreakers see,</em> and secrets move slowly between two institutions. Britain chose the opposite, the same set-up as America: its cyber defence centre sits inside its codebreaking agency. Knowledge moves quickly, and the conflict between the two jobs stays under one roof.</p>
+    <p>Even a separate defender can still hold a crack for as long as it likes. Therefore the third answer <em class="alt">replaces the gatekeeper with a clock</em>. Google’s security researchers give a software maker ninety days, then publish, and everyone knows the deadline from the start. Nobody can keep a flaw secret forever. But for broken mathematics, the clock would have to be years long, not ninety days. <em class="flaw">And a clock years long is secrecy with an end date:</em> everyone on the old cipher stays exposed the whole time, someone else may find the same crack first, and somebody still has to decide how long the clock runs.</p>
+  </div>
+  <div class="fig">
+    <h3>Three other hands, and what each costs</h3>
+    <svg id="prices" viewBox="0 0 1000 440" width="100%" height="440" role="img" aria-label="Three columns. A law with a date: a secrecy order lasts a year and can be appealed; the price is that it covers patents, not research, and stretching it reaches into ideas. Split the jobs: the defender has no codebreaking job pulling the other way; the price is that it no longer sees what the codebreakers see. A clock: everyone knows the deadline; the price is that for mathematics the clock must be years long, and everyone stays exposed meanwhile.">
+      <g id="prG"></g>
+    </svg>
+    <div class="figcap">Invention Secrecy Act, 35 U.S.C. §181 (orders for one year, renewable; compensation §183); 6,471 orders in force at the end of FY2024 (FAS). Code as speech: Bernstein v. DOJ (9th Cir. 1999), Junger v. Daley (6th Cir. 2000). Germany: BSI separate from BND. UK: NCSC part of GCHQ. Google Project Zero: 90 days.</div>
+  </div>
+  <div class="fig webonly">
+    <h3>Try it: a lab finds a crack. Who hears first, and what makes them tell?</h3>
+    <div class="toggle" id="dT"><button class="on" data-k="now">The request (2026)</button><button data-k="law">A law with a date</button><button data-k="split">Split the jobs</button><button data-k="clock">A clock</button></div>
+    <ul class="steps" id="dOut"></ul>
+  </div>
+</section>
+
+<section class="section ep" id="s5" data-duration="28.4">
+  <h2>The same agency</h2>
+  <div class="prose">
+    <p>In 1975, the same agency made one lock both stronger and weaker, and for fifteen years nobody outside could see why the stronger half was stronger. Under the rule being weighed, every major crack an AI finds would go first to that same agency.</p>
+  </div>
+  <div class="fig">
+    <h3>Who hears first, design by design</h3>
+    <table class="cmp">
+      <tr><th>Design</th><th>Who hears first</th><th>What forces them to tell</th><th>The price</th></tr>
+      <tr><td>The request (US, 2026)</td><td>The agency with both jobs</td><td>Nothing written: no law, no date, no judge (as reported, Dec 2026)</td><td>The choice between fixing and keeping stays inside one agency</td></tr>
+      <tr><td>A law with a date</td><td>The government, under a written order</td><td>The order expires after a year unless renewed; it can be appealed</td><td>Today it covers patents only; stretching it reaches into ideas</td></tr>
+      <tr><td>Split the jobs (Germany)</td><td>A defender with no codebreaking job</td><td>Its own mission: closing holes</td><td>It no longer sees what the codebreakers see</td></tr>
+      <tr><td>A clock (Project Zero)</td><td>The maker, then everyone</td><td>A deadline known from the start</td><td>For mathematics the clock must run for years; everyone stays exposed meanwhile</td></tr>
+    </table>
+  </div>
+  <p class="note">Also worth knowing: in 2013 the New York Times, citing documents leaked by Edward Snowden, reported that the NSA had become the sole editor of a random-number standard, Dual_EC_DRBG; NIST withdrew it in April 2014. The Washington Post’s EternalBlue reporting relied on former officials. The AI labs have not named the algorithms affected.</p>
+  <div class="prose keep">
+    <p><em class="flaw">So the next time someone finds a crack in a lock we all share, ask two questions. Who gets told first? And what forces them to tell the rest of us, by a date we can all see?</em></p>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="kicker">Not who's to blame. How it's built.</div>
+  <a class="btn" style="background:var(--bg-raised);color:var(--text);border:1.5px solid var(--text)" href="https://www.youtube.com/@TraceUpstream" rel="noopener">Subscribe</a>
+</div>
+
+</div><!-- /deck -->
+<button id="listen" aria-label="Listen to the narration">▶ Listen</button>
+
+<script>
+const $=id=>document.getElementById(id);
+const isAuto=new URLSearchParams(location.search).get('mode')==='auto';
+window.__fig=window.__fig||{};
+const L={
+ ks:{inside:'INSIDE: HOW IT SCRAMBLES',key:'THE KEY: HOW LONG',strong:'STRONGER',strongN:'AGAINST AN ATTACK PUBLISHED ONLY IN 1990',short:'SHORTER',bits:'56 BITS',clockH:'1999: KEY FOUND IN',clock:'22 H 15 MIN',yr:'1975'},
+ mg:{head:'FROM DECEMBER 2026',ticks:['2027','2028','2029','2030','2031'],a:'90 DAYS',aN:'A COMMON DISCLOSURE DEADLINE',b:'END OF 2030',bN:'US AGENCIES MUST SWITCH HOW THEY PROTECT CONNECTIONS'},
+ fk:{found:'A CRACK IS FOUND',told:'WHOEVER IS TOLD|FIRST DECIDES',fix:'DISCLOSE',fixN:'VENDOR CAN PATCH IT',keep:'KEEP',keepN:'OPEN FOR THEM…',keepN2:'…AND FOR US: SAME LOCK',them:'THEM',us:'US'},
+ eb:{kept:'KEPT AND USED: MORE THAN 5 YEARS',src:'WASHINGTON POST',fix:'MAR 2017',fixN:'MICROSOFT FIX',pub:'APR 2017',pubN:'TOOL PUBLISHED',hit:'MAY 2017',hitN:'WANNACRY: 150+ COUNTRIES',nhs:'1 IN 3 HOSPITAL TRUSTS IN ENGLAND',dots:'EACH DOT: A COUNTRY HIT',ticks:['2012','2013','2014','2015','2016','2017']},
+ pr:{head:'HOW IT WORKS',price:'THE PRICE',c:[
+   {name:'A LAW WITH A DATE',how:['ONE-YEAR WRITTEN ORDER,','RENEWABLE, APPEALABLE'],cost:['COVERS PATENTS,','NOT RESEARCH']},
+   {name:'SPLIT THE JOBS',how:['A DEFENDER WITH','NO CODEBREAKING JOB'],cost:['DOESN’T SEE WHAT','CODEBREAKERS SEE']},
+   {name:'A CLOCK',how:['A DEADLINE','KNOWN TO ALL'],cost:['YEARS BEFORE DISCLOSURE;','OLD-CIPHER USERS EXPOSED']}]},
+ st:{now:[['The lab reports the crack to the US government',''],['The agency with both jobs, defending and codebreaking, sees it first','stop'],['The lab pauses because it was asked',''],['As reported in December 2026: no law, no date to publish, no judge to appeal to','stop']],
+     law:[['The government issues a written secrecy order',''],['The order lasts a year and must be renewed','go'],['The finder can appeal and claim compensation','go'],['Today this covers patent filings only; stretching it to research reaches into ideas','stop']],
+     split:[['The crack goes to a defence agency with no codebreaking job','go'],['It has no reason of its own to keep the crack open',''],['But it no longer sees what the codebreakers see','stop'],['And it can still hold the crack as long as it likes','stop']],
+     clock:[['The maker is told, with a deadline everyone knows','go'],['When the clock runs out, the crack is published',''],['Ninety days fits a program; a cipher takes years','stop'],['Somebody still decides how long the clock runs','stop']]}
+};
+const C={ink:'#1B2430',dim:'#5A6575',fact:'#2B5EC4',flaw:'#B45309',alt:'#0E8A63',topic:'#7A6A8C',grid:'#D9E3F0',paper:'#F8F9FB'};
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||20}" font-weight="${o.w||700}" fill="${o.fill||C.ink}" text-anchor="${o.a||'start'}"${o.cls?` class="${o.cls}"`:''}${o.id?` id="${o.id}"`:''}${o.op!=null?` opacity="${o.op}"`:''}>${s}</text>`;
+const lock=(x,y,s,col,open,id)=>`<g${id?` id="${id}"`:''} transform="translate(${x},${y}) scale(${s})"><path class="shackle" d="M-14 0 V-14 A14 14 0 0 1 14 -14 V${open?-6:0}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/><rect x="-22" y="0" width="44" height="34" rx="5" fill="${col}"/></g>`;
+
+/* ---------- keyspace (s0): one cipher, two decisions ---------- */
+(function(){
+ let h=T(60,40,L.ks.yr,{size:22,fill:C.dim});
+ h+=T(60,96,L.ks.inside,{size:20});
+ let bx='';for(let i=0;i<8;i++) bx+=`<rect class="ksBox" x="${60+i*58}" y="112" width="46" height="46" rx="4" fill="none" stroke="${C.alt}" stroke-width="2"/>`;
+ h+=bx+`<g id="ksStrong" opacity="0">`+T(560,146,L.ks.strong,{size:30,fill:C.alt,cls:'big'})+T(560,176,L.ks.strongN,{size:16,fill:C.dim})+`</g>`;
+ h+=T(60,236,L.ks.key,{size:20});
+ h+=`<rect id="ksKey" x="60" y="252" width="880" height="40" rx="6" fill="${C.flaw}" opacity=".9"/>`;
+ h+=`<rect id="ksGhost" x="60" y="252" width="880" height="40" rx="6" fill="none" stroke="${C.flaw}" stroke-width="2" stroke-dasharray="6 5" opacity="0"/>`;
+ h+=`<g id="ksShort" opacity="0">`+T(560,282,L.ks.short,{size:30,fill:C.flaw,cls:'big lab'})+T(60,320,L.ks.bits,{size:20,fill:C.flaw})+`</g>`;
+ h+=`<g id="ksClock" opacity="0"><circle cx="90" cy="384" r="26" fill="none" stroke="${C.fact}" stroke-width="4"/><line id="ksHand" x1="90" y1="384" x2="90" y2="364" stroke="${C.fact}" stroke-width="4" stroke-linecap="round"/>`+T(132,376,L.ks.clockH,{size:18,fill:C.dim})+T(132,406,L.ks.clock,{size:28,fill:C.fact,cls:'big',id:'ksTime'})+`</g>`;
+ $('ksG').innerHTML=h;})();
+window.__fig.keyspace=()=>{gsap.set('#ksStrong,#ksShort,#ksClock,#ksGhost',{opacity:0});gsap.set('.ksBox',{attr:{'stroke-width':2}});gsap.set('#ksKey',{attr:{width:880}});gsap.set('#ksHand',{rotation:0,svgOrigin:'90 384'});
+ const o={v:0},tl=gsap.timeline();
+ tl.to('.ksBox',{attr:{'stroke-width':9},duration:.5,stagger:.06},.2).to('#ksStrong',{opacity:1,duration:.3},.9)
+   .set('#ksGhost',{opacity:1},1.8).to('#ksKey',{attr:{width:380},duration:1.0,ease:'power2.inOut'},1.9).to('#ksShort',{opacity:1,duration:.3},2.8)
+   .to('#ksClock',{opacity:1,duration:.3},3.6).to('#ksHand',{rotation:720,svgOrigin:'90 384',duration:1.4,ease:'none'},3.7)
+   .fromTo(o,{v:0},{v:22.25,duration:1.4,ease:'none',onUpdate:()=>{const hh=Math.floor(o.v),mm=Math.round((o.v-hh)*60);$('ksTime').textContent=`${hh} H ${String(mm).padStart(2,'0')} MIN`;},onComplete:()=>{$('ksTime').textContent=L.ks.clock;}},3.7)
+   .to({},{duration:.8});
+ return tl;};
+
+/* ---------- migration (s2): 90 days vs to the end of 2030 ---------- */
+(function(){
+ const X0=60,W=880,K=W/5,x=y=>X0+y*K;           // years after Dec 2026 (0..5 → end 2031)
+ let h=T(X0,40,L.mg.head,{size:20,fill:C.dim});
+ L.mg.ticks.forEach((t,i)=>{const xx=x(i+.08);h+=`<line x1="${xx}" y1="60" x2="${xx}" y2="380" stroke="${C.grid}" stroke-width="2"/>`+T(xx,410,t,{size:18,fill:C.dim,a:'middle'});});
+ h+=`<line x1="${X0}" y1="56" x2="${X0}" y2="384" stroke="${C.ink}" stroke-width="3"/>`;
+ h+=`<g id="mgA" opacity="0">`+T(X0+14,110,L.mg.a,{size:24,fill:C.alt,cls:'big'})+T(X0+134,110,L.mg.aN,{size:17,fill:C.dim})+`</g><rect id="mgAb" x="${X0}" y="124" width="0" height="44" rx="5" fill="${C.alt}"/>`;
+ h+=`<g id="mgB" opacity="0">`+T(X0+14,236,L.mg.b,{size:24,fill:C.flaw,cls:'big'})+T(X0+14,336,L.mg.bN,{size:17,fill:C.dim})+`</g><rect id="mgBb" data-w="${(4.08*K).toFixed(1)}" x="${X0}" y="250" width="0" height="56" rx="5" fill="${C.flaw}"/>`;
+ $('mgG').innerHTML=h;})();
+window.__fig.migration=()=>{gsap.set('#mgA,#mgB',{opacity:0});gsap.set('#mgAb,#mgBb',{attr:{width:0}});
+ const K=880/5;
+ return gsap.timeline().to('#mgA',{opacity:1,duration:.3},.2).to('#mgAb',{attr:{width:(90/365)*K},duration:.5,ease:'power1.out'},.3)
+  .to('#mgB',{opacity:1,duration:.3},2.6).to('#mgBb',{attr:{width:+$('mgBb').dataset.w},duration:1.4,ease:'none'},1.1).to({},{duration:.8});};
+
+/* ---------- fork (s3): fix or keep ---------- */
+(function(){
+ const P='M60 220 H330',U='M330 220 C 420 220 430 110 520 110 H700',D='M330 220 C 420 220 430 330 520 330 H700';
+ let h=`<path id="fkP" d="${P}" fill="none" stroke="${C.ink}" stroke-width="6"/>`+
+  `<path id="fkU" d="${U}" fill="none" stroke="${C.alt}" stroke-width="6"/><path id="fkD" d="${D}" fill="none" stroke="${C.flaw}" stroke-width="6"/>`;
+ h+=T(60,200,L.fk.found,{size:20})+`<g id="fkTold" opacity="0"><circle cx="330" cy="220" r="16" fill="${C.ink}"/>`+L.fk.told.split('|').map((t,k)=>T(314,262+k*26,t,{size:18,a:'end'})).join('')+`</g>`;
+ h+=`<circle id="fkDot" cx="60" cy="220" r="11" fill="${C.fact}"/>`;
+ h+=`<g id="fkUL" opacity="0">`+T(540,90,L.fk.fix,{size:30,fill:C.alt,cls:'big'})+T(540,150,L.fk.fixN,{size:18,fill:C.alt})+`</g>`;
+ h+=`<g id="fkDL" opacity="0">`+T(540,310,L.fk.keep,{size:30,fill:C.flaw,cls:'big'})+T(540,370,L.fk.keepN,{size:18,fill:C.flaw})+T(540,398,L.fk.keepN2,{size:18,fill:C.flaw})+`</g>`;
+ h+=`<g id="fkUlocks" opacity="0">`+lock(790,90,1,C.alt,false)+lock(870,90,1,C.alt,false)+lock(950,90,1,C.alt,false)+`</g>`;
+ h+=`<g id="fkDlocks" opacity="0">`+lock(810,310,1,C.flaw,true)+T(810,372,L.fk.them,{size:16,fill:C.dim,a:'middle'})+lock(920,310,1,C.flaw,true)+T(920,372,L.fk.us,{size:16,fill:C.dim,a:'middle'})+`</g>`;
+ $('fkG').innerHTML=h;})();
+window.__fig.fork=()=>{['fkP','fkU','fkD'].forEach(id=>{const p=$(id),l=p.getTotalLength();gsap.set(p,{strokeDasharray:l,strokeDashoffset:l});});
+ gsap.set('#fkTold,#fkUL,#fkDL,#fkUlocks,#fkDlocks',{opacity:0});gsap.set('#fkDot',{attr:{cx:60}});
+ return gsap.timeline().to('#fkP',{strokeDashoffset:0,duration:.9,ease:'none'},.2).to('#fkDot',{attr:{cx:330},duration:.9,ease:'none'},.2)
+  .to('#fkTold',{opacity:1,duration:.3},1.0)
+  .to('#fkU',{strokeDashoffset:0,duration:.9,ease:'none'},1.5).to('#fkUL',{opacity:1,duration:.3},2.1).to('#fkUlocks',{opacity:1,duration:.3},2.4)
+  .to('#fkD',{strokeDashoffset:0,duration:.9,ease:'none'},2.9).to('#fkDL',{opacity:1,duration:.3},3.5).to('#fkDlocks',{opacity:1,duration:.3},3.8)
+  .to({},{duration:.8});};
+
+/* ---------- eternalblue (s3): the flaw that was kept ---------- */
+(function(){
+ // x per month from Jan 2012 to Jun 2017 (66 months)
+ const X0=60,W=880,K=W/66,x=m=>+(X0+m*K).toFixed(1);
+ const mFix=62.5,mPub=63.5,mHit=64.4;   // 14 Mar, 14 Apr, 12 May 2017
+ let h='';
+ L.eb.ticks.forEach((t,i)=>{const xx=x(i*12);h+=`<line x1="${xx}" y1="150" x2="${xx}" y2="196" stroke="${C.grid}" stroke-width="2"/>`+T(xx,220,t,{size:16,fill:C.dim,a:'middle'});});
+ h+=`<rect id="ebKept" x="${x(0)}" y="150" width="0" height="34" rx="4" fill="${C.flaw}"/>`;
+ h+=`<g id="ebKL" opacity="0">`+T(X0,130,L.eb.kept,{size:22,fill:C.flaw})+T(X0,100,L.eb.src,{size:15,fill:C.dim})+`</g>`;
+ const ev=[[mFix,L.eb.fix,L.eb.fixN,C.alt,260],[mPub,L.eb.pub,L.eb.pubN,C.ink,310],[mHit,L.eb.hit,L.eb.hitN,C.flaw,360]];
+ ev.forEach(([m,d,n,c,y],i)=>{h+=`<g class="ebE" opacity="0"><line x1="${x(m)}" y1="146" x2="${x(m)}" y2="${y-24}" stroke="${c}" stroke-width="3"/>`+T(x(m)-14,y-4,d,{size:17,fill:C.dim,a:'end'})+T(x(m)-14,y+20,n,{size:19,fill:c,a:'end'})+`</g>`;});
+ let dots='';for(let i=0;i<150;i++){const cx=70+(i%30)*13,cy=262+Math.floor(i/30)*13;dots+=`<circle class="ebDot" cx="${cx}" cy="${cy}" r="4.5" fill="${C.flaw}" opacity="0"/>`;}
+ h+=dots+`<g id="ebDL" opacity="0">`+T(70,346,L.eb.dots,{size:18,fill:C.ink})+`</g><g id="ebNHS" opacity="0">`+T(70,384,L.eb.nhs,{size:20,fill:C.ink})+`</g>`;
+ $('ebG').innerHTML=h;
+ window.__ebW=x(mPub)-x(0);})();
+window.__fig.eternalblue=()=>{gsap.set('#ebKL,.ebE,.ebDot,#ebNHS,#ebDL',{opacity:0});gsap.set('#ebKept',{attr:{width:0}});
+ return gsap.timeline().to('#ebKL',{opacity:1,duration:.3},.2).to('#ebKept',{attr:{width:window.__ebW},duration:1.6,ease:'none'},.3)
+  .to('.ebE',{opacity:1,duration:.25,stagger:.5},2.0).to('.ebDot',{opacity:1,duration:.05,stagger:{each:.004,from:'random'}},3.4)
+  .to('#ebDL',{opacity:1,duration:.3},4.4).to('#ebNHS',{opacity:1,duration:.3},5.0).to({},{duration:.8});};
+
+/* ---------- prices (s4): three other hands ---------- */
+(function(){
+ const X=[170,500,830],cols=[C.fact,C.alt,C.topic];
+ let h=T(18,206,L.pr.head,{size:16,fill:C.dim})+T(18,292,L.pr.price,{size:16,fill:C.flaw});   // row labels in a shared left gutter, not over the middle column
+ const icon=[
+  x=>`<rect x="${x-34}" y="34" width="60" height="26" rx="5" fill="${C.fact}" transform="rotate(-20 ${x} 48)"/><rect x="${x-4}" y="54" width="8" height="46" fill="${C.fact}" transform="rotate(-20 ${x} 48)"/><rect x="${x-40}" y="100" width="80" height="10" rx="3" fill="${C.fact}"/>`,
+  x=>`<rect x="${x-62}" y="36" width="48" height="62" rx="4" fill="${C.alt}"/><rect x="${x+14}" y="36" width="48" height="62" rx="4" fill="none" stroke="${C.alt}" stroke-width="6"/><line x1="${x-10}" y1="67" x2="${x+10}" y2="67" stroke="${C.alt}" stroke-width="3" stroke-dasharray="3 4"/>`,
+  x=>`<circle cx="${x}" cy="66" r="36" fill="none" stroke="${C.topic}" stroke-width="6"/><line x1="${x}" y1="66" x2="${x}" y2="40" stroke="${C.topic}" stroke-width="5" stroke-linecap="round"/><line class="prHand" x1="${x}" y1="66" x2="${x+20}" y2="66" stroke="${C.topic}" stroke-width="5" stroke-linecap="round"/>`];
+ L.pr.c.forEach((c,i)=>{const x=X[i];
+  h+=`<g class="prCol" opacity="0">`+icon[i](x)+T(x,144,c.name,{size:20,a:'middle',fill:cols[i],cls:'big'})+
+   c.how.map((s,k)=>T(x,232+k*24,s,{size:17,a:'middle',fill:C.ink})).join('')+`</g>`+
+   `<g class="prCost" opacity="0"><rect x="${x-152}" y="304" width="304" height="96" rx="10" fill="#FBEFE3"/>`+
+   c.cost.map((s,k)=>T(x,344+k*32,s,{size:18,a:'middle',fill:C.flaw})).join('')+`</g>`;});
+ $('prG').innerHTML=h;})();
+window.__fig.prices=()=>{gsap.set('.prCol,.prCost',{opacity:0});const tl=gsap.timeline();
+ document.querySelectorAll('.prCol').forEach((c,i)=>{tl.to(c,{opacity:1,duration:.3},.2+i*1.1).to(document.querySelectorAll('.prCost')[i],{opacity:1,duration:.3},.7+i*1.1);});
+ return tl.to({},{duration:.8},'>');};
+
+/* ---------- web-only interactive ---------- */
+(function(){const t=$('dT');if(!t) return;const out=$('dOut');
+ const set=k=>{t.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  out.innerHTML=L.st[k].map(([s,c])=>`<li${c?` class="${c}"`:''}>${s}</li>`).join('');};
+ t.querySelectorAll('button').forEach(b=>b.onclick=()=>set(b.dataset.k));set('now');})();
+
+const FIGS=['keyspace','migration','fork','eternalblue','prices'];
+if(!isAuto){
+  gsap.registerPlugin(ScrollTrigger);
+  document.querySelectorAll('.section').forEach(s=>{gsap.from(s.querySelectorAll('h1,h2,.prose p'),{opacity:0,y:18,stagger:.08,duration:.5,scrollTrigger:{trigger:s,start:'top 75%'}});});
+  FIGS.forEach(id=>{const el=$(id); if(!el) return; ScrollTrigger.create({trigger:el,start:'top 80%',once:true,onEnter:()=>window.__fig[id]().play()})});
+  (function(){const btn=$('listen');let audio=null,idx=0;const secs=[...document.querySelectorAll('.section')];
+    btn.onclick=()=>{if(audio&&!audio.paused){audio.pause();btn.classList.remove('playing');return;}
+      const play=i=>{if(i>=secs.length){btn.classList.remove('playing');idx=0;audio=null;return;}
+        idx=i;secs[i].scrollIntoView({behavior:'smooth',block:'start'});audio=new Audio('https://github.com/viktorbortube/traceupstream-audio/releases/download/080-first-look/'+secs[i].id+'.mp3');audio.onended=()=>play(i+1);audio.play();btn.classList.add('playing')};
+      const top=secs.findIndex(s=>s.getBoundingClientRect().bottom>80);play(idx||Math.max(0,top));};})();
+}else{
+  document.body.classList.add('auto');
+  const secs=[...document.querySelectorAll('.section')];const at=+(new URLSearchParams(location.search).get('at')||0);
+  const master=gsap.timeline({paused:true});const FIG={s0:['keyspace'],s2:['migration'],s3:['fork','eternalblue'],s4:['prices']};let t=0;
+  secs.forEach(s=>{const d=+s.dataset.duration||10;master.set(s,{className:'section ep live'},t);
+    master.fromTo(s.querySelectorAll('h1,h2,.kicker,.prose.keep p,.fig:not(.webonly)'),{opacity:0,y:26},{opacity:1,y:0,stagger:Math.min(.8,d/12),duration:.9},t+.15);
+    (FIG[s.id]||[]).forEach((f,i)=>master.add(window.__fig[f](),t+1.2+i*d/2)); master.set(s,{className:'section ep'},t+d); t+=d;});
+  master.call(()=>{window.__episodeDone=true},null,t);
+  window.__master=master; window.__seek=t=>{master.pause().time(t);}; window.__play=()=>{master.play();}; window.__total=master.duration();
+  const spd=+(new URLSearchParams(location.search).get('spd')||0); if(spd>0) master.timeScale(1/spd); master.play(at);
+}
+</script>
+</body>
+</html>
